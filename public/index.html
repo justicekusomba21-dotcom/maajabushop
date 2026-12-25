@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Shop Maajabu</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#17224d">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main>
+        <nav><b>Shop Maajabu</b><button id="theme">🌓</button></nav>
+        <section id="login" class="view">
+            <h2>Connexion</h2><input id="name" placeholder="Nom" autocomplete="username"><input id="pass"
+                type="password" placeholder="Mot de passe" autocomplete="current-password"><button class="big"
+                id="go">Se connecter</button>
+            <p id="lmsg"></p>
+        </section>
+        <div id="home" class="view" hidden>
+            <header>
+                <h1 id="hello"></h1>
+                <p id="role"></p>
+            </header><button class="big" data-go="bilan">📒 Bilan et comptes</button><button class="big"
+                data-go="charts">📊 Graphiques</button><button class="big" id="xls">📥 Exporter en Excel</button><button
+                class="big ghost" id="out">Se déconnecter</button>
+        </div>
+        <div id="bilan" class="view" hidden><button data-go="home">← Accueil</button>
+            <header>
+                <div>Total en francs</div>
+                <div class="total" id="tfc"></div>
+                <div>Total en dollars</div>
+                <div class="total1" id="tusd"></div>
+            </header>
+            <section><label>Journée<input type="date" id="date"></label>
+                <p id="msg"></p>
+            </section>
+            <div id="form"></div><button class="big" id="save">💾 Enregistrer la journée</button>
+            <details>
+                <summary>🕘 Historique</summary>
+                <table id="hist"></table>
+            </details>
+        </div>
+        <div id="charts" class="view" hidden><button data-go="home">← Accueil</button>
+            <section>
+                <h2>📊 Graphiques</h2>
+                <label>Voir<select id="what">
+                        <option value="tot">Total (FC)</option>
+                        <option value="usd">Total ($)</option>
+                        <option value="mob">Mobile money</option>
+                        <option value="cai">Caisse</option>
+                        <option value="cre">Crédits</option>
+                        <option value="mou">Mouchoirs</option>
+                        <option value="acc">Accessoires</option>
+                        <option value="det">Dettes</option>
+                    </select></label>
+                <label>Trier<select id="sort">
+                        <option value="new">Plus récent</option>
+                        <option value="old">Plus ancien</option>
+                        <option value="high">Plus grand</option>
+                        <option value="low">Plus petit</option>
+                    </select></label>
+                <div id="bars"></div>
+            </section>
+        </div>
+    </main>
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,200 @@
+:root {
+    --bg: #f2f4fa;
+    --card: #fff;
+    --ink: #141b34;
+    --line: #d9deec;
+    --accent: #2f4fd0;
+    --on: #fff;
+    color-scheme: light
+}
+
+:root[data-theme=dark] {
+    --bg: #0b0f1d;
+    --card: #151b30;
+    --ink: #f1f3fc;
+    --line: #2b3457;
+    --accent: #8ea2ff;
+    --on: #0b0f1d;
+    color-scheme: dark
+}
+
+* {
+    box-sizing: border-box
+}
+
+[hidden] {
+    display: none !important
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px "Segoe UI", system-ui, sans-serif
+}
+
+main {
+    max-width: 720px;
+    margin: auto;
+    padding: 14px
+}
+
+nav,
+label,
+.bar div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px
+}
+
+header {
+    background: linear-gradient(135deg, #17224d, #2f4fd0);
+    color: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 10px
+}
+
+.total {
+    font-size: clamp(1.8rem, 8vw, 2.8rem);
+    font-weight: 800;
+    color: #ffc34d
+}
+
+.total1 {
+    font-size: clamp(1.8rem, 8vw, px);
+    font-weight: 400;
+    color: #ffc34d;
+}
+
+section,
+details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px
+}
+
+h2 {
+    font-size: 1.05rem;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 10px
+}
+
+h2 span {
+    color: var(--accent)
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 700
+}
+
+input,
+select,
+button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-width: 0
+}
+
+label {
+    padding: 4px 0
+}
+
+label input,
+label select {
+    width: 52%
+}
+
+#login input {
+    width: 100%;
+    margin-bottom: 8px
+}
+
+button {
+    cursor: pointer;
+    transition: transform .15s
+}
+
+button:active {
+    transform: scale(.97)
+}
+
+.big {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 15px;
+    background: var(--accent);
+    color: var(--on);
+    border: 0;
+    font-weight: 700
+}
+
+.ghost {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line)
+}
+
+.row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px
+}
+
+.row input {
+    flex: 1;
+    width: 30%
+}
+
+table {
+    width: 100%
+}
+
+td+td {
+    text-align: right
+}
+
+.bar {
+    margin: 10px 0
+}
+
+.bar i {
+    display: block;
+    height: 14px;
+    border-radius: 7px;
+    background: var(--accent);
+    animation: grow .6s ease
+}
+
+.view {
+    animation: up .4s ease
+}
+
+@keyframes grow {
+    from {
+        width: 0
+    }
+}
+
+@keyframes up {
+    from {
+        opacity: 0;
+        transform: translateY(14px)
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        animation: none !important
+    }
+}
