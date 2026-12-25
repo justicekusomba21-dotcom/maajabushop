@@ -2,17 +2,18 @@ const express=require('express'),crypto=require('crypto'),fs=require('fs'),path=
 const calc=require('./public/calc.js');
 const USERS={justice:{name:'Justice',role:'admin',pass:process.env.PASS_JUSTICE},delice:{name:'Delice',role:'lecture',pass:process.env.PASS_DELICE},christian:{name:'Christian',role:'lecture',pass:process.env.PASS_CHRISTIAN}};
 const SECRET=process.env.SESSION_SECRET||crypto.randomBytes(32).toString('hex');
-if(process.env.RENDER&&!process.env.DATA_DIR)throw new Error('DATA_DIR manquant : ajoutez un disque persistant');
-const FILE=path.join(process.env.DATA_DIR||__dirname,'data.json');
-const read=()=>{try{return JSON.parse(fs.readFileSync(FILE,'utf8'))}catch(e){if(e.code==='ENOENT')return{};throw e}};
-const db={init:async()=>{},all:async()=>read(),
-set:async(k,v)=>{const tmp=FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify({...read(),[k]:v},null,2));fs.renameSync(tmp,FILE)},
-del:async k=>{const all=read();delete all[k];const tmp=FILE+'.tmp';fs.writeFileSync(tmp,JSON.stringify(all,null,2));fs.renameSync(tmp,FILE)}};
+if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL manquant (adresse Neon)');
+const{Pool}=require('pg'),pool=new Pool({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:15000});
+pool.on('error',e=>console.error('base',e.message));
+const FILE='base Neon';
+const db={init:async()=>{await pool.query('create table if not exists days(date text primary key,data jsonb not null)');
+await pool.query('create table if not exists logs(quand timestamptz not null default now(),who text,action text)')},
+all:async()=>Object.fromEntries((await pool.query('select date,data from days')).rows.map(r=>[r.date,r.data])),
+set:(k,v)=>pool.query('insert into days(date,data) values($1,$2) on conflict(date) do update set data=excluded.data',[k,JSON.stringify(v)]),
+del:k=>pool.query('delete from days where date=$1',[k])};
 const log=(...m)=>console.log(new Date().toISOString(),...m);
-const LOG=path.join(process.env.DATA_DIR||__dirname,'logs.json');
-const logs=()=>{try{return JSON.parse(fs.readFileSync(LOG,'utf8'))}catch(e){return[]}};
-function journal(who,action){const l={quand:new Date().toISOString(),who:String(who).slice(0,30),action};console.log(l.quand,l.who,l.action);
-try{fs.writeFileSync(LOG,JSON.stringify([...logs(),l].slice(-500)))}catch(e){console.error(e)}}
+function journal(who,action){log(who,action);
+pool.query('insert into logs(who,action) values($1,$2)',[String(who).slice(0,30),action]).catch(e=>console.error('journal',e.message))}
 for(const u of Object.values(USERS))if(!u.pass)console.warn('Mot de passe non défini pour '+u.name);
 const hmac=s=>crypto.createHmac('sha256',SECRET).update(s).digest('base64url');
 const same=(a,b)=>crypto.timingSafeEqual(Buffer.from(hmac(a)),Buffer.from(hmac(b)));
@@ -43,7 +44,8 @@ Object.keys(days).sort().forEach(k=>{const o=days[k],r=calc(o),n=b.rowCount+1;
 const row=b.addRow([k,r.mob,r.cai,r.cre,r.mou,r.acc,r.det,{formula:`SUM(B${n}:G${n})`,result:r.tot},+o.taux,{formula:`IF(I${n}>0,H${n}/I${n},0)`,result:r.usd}]);style(row,colors);row.getCell(10).numFmt='#,##0.00 "$"';
 (o.det||[]).forEach(x=>{const m=d.rowCount+1;style(d.addRow([k,String(x.n||''),+x.i||0,+x.p||0,{formula:`C${m}-D${m}`,result:(+x.i||0)-(+x.p||0)}]))})});
 journal(req.user.name,'export Excel');res.attachment('Shop_Maajabu.xlsx');await wb.xlsx.write(res);res.end()}));
-app.get('/api/logs',auth,(req,res)=>req.user.role==='admin'?res.json(logs().reverse()):res.status(403).json({error:'Réservé à l’administrateur'}));
+app.get('/api/logs',auth,wrap(async(req,res)=>{if(req.user.role!=='admin')return void res.status(403).json({error:'Réservé à l’administrateur'});
+res.json((await pool.query('select quand,who,action from logs order by quand desc limit 500')).rows)}));
 app.use((e,q,res,n)=>{log('ERREUR',q.method,q.originalUrl,e.code||'',e.message);res.status(500).json({error:'Erreur du serveur'+(e.code?' ('+e.code+')':'')})});
 (async()=>{await db.init();log('Fichier de données :',FILE);if(process.env.SEED&&!Object.keys(await db.all()).length)for(const[k,v]of Object.entries(JSON.parse(process.env.SEED)))await db.set(k,v);
 app.listen(process.env.PORT||8000,()=>console.log('http://localhost:'+(process.env.PORT||8000)))})();
